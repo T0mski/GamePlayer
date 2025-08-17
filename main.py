@@ -15,8 +15,8 @@ import pprint
 # Declaring Global Variables.
 running = True
 Parameters = {
-    "TopLeft": (1402, 422),
-    "BottomRight": (1853, 783),
+    "TopLeft": (1382, 408),
+    "BottomRight": (1876, 802),
     "Width": 0.0,
     "Height": 0.0,
     "Calculated": False,
@@ -37,7 +37,6 @@ def Start():
 def Update(newGrid):
     if newGrid is not None:
         pprint.pp(newGrid)
-        MineSweeper.MineSweeperSolver.Solve(newGrid)
     time.sleep(0.5)
 
 
@@ -99,13 +98,13 @@ def captureWindow():
         "height": Parameters["Height"]
     }
 
-    path = os.path.join("D:\Coding Projects\GamePlayer\GameImages", "GameImg.png")
+    path = os.path.join("D:\\Coding Projects\\GamePlayer\\GameImages", "GameImg.png")
     with mss.mss() as sct:
         screenshot = sct.grab(window)
         GameImg = Image.frombytes("RGB", screenshot.size, screenshot.rgb)
 
     GameImg.save(path)
-    newGrid = MineSweeper.MineSweeperImageProcessing.analyseImg()
+    newGrid = MineSweeper.MineSweeperImageProcessing.analyseImg2()
     print("Image Saved")
     return newGrid
 
@@ -121,7 +120,7 @@ if __name__ == "__main__":
     # Initialising new thread called windowThread to allow
     # for the widget to be initialised and do its own process
     # whilst the main thread is carrying out other function.
-    #
+
     #windowThread = th.Thread(target=loadWidget_Thread, daemon=True)
     #windowThread.start()
 

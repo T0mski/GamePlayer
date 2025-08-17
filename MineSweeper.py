@@ -13,8 +13,8 @@ import pprint
 
 TILESIZE = 48
 Parameters = {
-    "TopLeft": (1402, 422),
-    "BottomRight": (1853, 783),
+    "TopLeft": (1382, 408),
+    "BottomRight": (1876, 802),
     "Width": 0.0,
     "Height": 0.0,
     "Calculated": False,
@@ -22,7 +22,7 @@ Parameters = {
 }
 class MineSweeperImageProcessing:
     def analyseImg():
-        readpath  = os.path.join("D:\Coding Projects\GamePlayer\GameImages", "GameImg.png")
+        readpath  = os.path.join(".\\GameImages", "GameImg.png")
         img = cv2.imread(readpath)
         grey = cv2.cvtColor(cv2.imread(readpath), cv2.COLOR_BGR2GRAY)
 
@@ -81,18 +81,91 @@ class MineSweeperImageProcessing:
             result.append(row)
         return result
 
+    def analyseImg2():
+        readpath = os.path.join(".\\GameImages", "GameImg.png")
+        img = cv2.imread(readpath)
+        grey = cv2.cvtColor(cv2.imread(readpath), cv2.COLOR_BGR2GRAY)
 
+        kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+
+        _, binary = cv2.threshold(grey, 128, 255, cv2.THRESH_BINARY_INV)
+
+        binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+
+        ROWS, COLS = 8, 10
+        height, width = binary.shape
+        cell_h, cell_w = 48, 48
+        reader = ocr.Reader(["en"])
+
+        result = []
+        for i in range(ROWS):
+            row = []
+            for j in range(COLS):
+
+                pad_h = int(cell_h * 0.12)
+                pad_w = int(cell_w * 0.2)
+
+                y1, y2 = i * cell_h, (i + 1) * cell_h
+                x1, x2 = j * cell_w, (j + 1) * cell_w
+
+                cell_img = binary[y1:y2, x1:x2]
+
+                # --- NEW: Center the digit ---
+                coords = cv2.findNonZero(cell_img)  # Find white pixels
+                if coords is not None:
+                    x, y, w, h = cv2.boundingRect(coords)
+                    digit_crop = cell_img[y:y + h, x:x + w]
+
+                    # Calculate required padding
+                    pad_top = (cell_h - h) // 2
+                    pad_bottom = cell_h - h - pad_top
+                    pad_left = (cell_w - w) // 2
+                    pad_right = cell_w - w - pad_left
+
+                    # Pad with black (0)
+                    cell_img = cv2.copyMakeBorder(digit_crop, pad_top, pad_bottom, pad_left, pad_right,
+                                                  cv2.BORDER_CONSTANT, value=0)
+
+                ocr_result = reader.readtext(cell_img, allowlist="01234568")
+
+                DebugImg = Image.fromarray(cell_img)
+                DebugTools.DebugSave(image=DebugImg, indexI=i, indexJ=j)
+
+                if ocr_result != []:
+                    text = ocr_result[0][1]
+                    if text.isdigit():
+                        if int(text) < 9:
+                            row.append(text)
+                        else:
+                            print(f"Error: Value Too Large . Value: {text}, Location: {i, j},")
+                            exit(1)
+                    elif text == ",":
+                        continue
+                    else:
+                        print(f"Error: Invalid Value. Value: {text}, Location: {i, j},")
+                        exit(1)
+                else:
+                    currentCell = img[y1:y2, x1:x2]
+                    w, h = currentCell.shape[:2]
+                    centre = currentCell[h // 2, w // 2]
+                    if (centre == np.array([81, 215, 170])).all() or (centre == np.array([73, 209, 162])).all():
+                        row.append("H")
+                    else:
+                        row.append("O")
+
+            result.append(row)
+        return result
 
 class DebugTools:
     def DebugSave(image, indexI=None, indexJ=None, fileName=None):
         if fileName != None:
             filename = fileName
-            path = os.path.join("D:\Coding Projects\GamePlayer\GameImages\DebugFolder", filename)
+            path = os.path.join(".\\GameImages\\DebugFolder", filename)
             image.save(path)
 
         else:
             filename = f"{indexI}{indexJ}.png"
-            path = os.path.join("D:\Coding Projects\GamePlayer\GameImages\DebugFolder", filename)
+            path = os.path.join(".\\GameImages\\DebugFolder", filename)
             image.save(path)
 
 
